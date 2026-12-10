@@ -1,0 +1,10 @@
+{
+  "description": "Showcases a festive Christmas product with its story, catalog, product details, trusted business information, location, and social links.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
