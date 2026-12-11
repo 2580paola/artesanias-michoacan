@@ -7,6 +7,7 @@ import { StoryAndProcess } from "./components/StoryAndProcess";
 import { CatalogSection } from "./components/CatalogSection";
 import { ContactAndFooter } from "./components/ContactAndFooter";
 import { OrderDrawers } from "./components/OrderDrawers";
+import { supabase } from "./supabase";
 
 export default function App() {
   const [cartItems, setCartItems] = useState<Record<number, number>>({});
@@ -83,11 +84,33 @@ export default function App() {
     );
   };
 
-  const submitQuote = (e: FormEvent<HTMLFormElement>) => {
+  const submitQuote = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const msg = `Hola, soy ${data.get("name")}. Me interesa: ${data.get("pieces")}. Tipo de pedido: ${data.get("order")}. Envío a: ${data.get("city") || "por confirmar"}.`;
-    showToast("Abriendo WhatsApp con tu solicitud...");
+    const form = e.currentTarget;
+    const data = new FormData(form);
+
+    const nombreCompleto = String(data.get("name") || "").trim();
+    const whatsappTelefono = String(data.get("phone") || "").trim();
+    const tipoPedido = String(data.get("order") || "").trim();
+    const ciudadEstado = String(data.get("city") || "").trim();
+    const piezasInteres = String(data.get("pieces") || "").trim();
+
+    const { error } = await supabase.from("cotizaciones_arbol").insert({
+      nombre_completo: nombreCompleto,
+      whatsapp_telefono: whatsappTelefono,
+      tipo_pedido: tipoPedido,
+      ciudad_estado: ciudadEstado || null,
+      piezas_interes: piezasInteres,
+    });
+
+    if (error) {
+      showToast("No se pudo guardar en Supabase; abriendo WhatsApp...");
+    } else {
+      showToast("Cotización guardada y abriendo WhatsApp...");
+      form.reset();
+    }
+
+    const msg = `Hola, soy ${nombreCompleto} (${whatsappTelefono}). Me interesa: ${piezasInteres}. Tipo de pedido: ${tipoPedido}. Envío a: ${ciudadEstado || "por confirmar"}.`;
     window.open(
       `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,
       "_blank",
@@ -101,8 +124,18 @@ export default function App() {
   return (
     <div className="app-shell">
       <style>{`
+        *, *::before, *::after {
+          box-sizing: border-box;
+        }
+        html, body {
+          margin: 0;
+          padding: 0;
+          max-width: 100%;
+          overflow-x: hidden;
+        }
         .app-shell {
           min-height: 100vh;
+          width: 100%;
           background: #FCF8F1;
           color: #30231F;
           font-family: "DM Sans", system-ui, -apple-system, sans-serif;
@@ -154,12 +187,13 @@ export default function App() {
           position: sticky;
           top: 0;
           z-index: 40;
+          width: 100%;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 1rem;
-          padding: 0.85rem clamp(1rem, 4vw, 3rem);
-          background: rgba(252, 248, 241, 0.92);
+          gap: 0.75rem;
+          padding: 0.85rem clamp(0.85rem, 4vw, 3rem);
+          background: rgba(252, 248, 241, 0.94);
           backdrop-filter: blur(10px);
           border-bottom: 1px solid #EADCCF;
         }
@@ -171,23 +205,43 @@ export default function App() {
           border-radius: 10px;
           padding: 0.45rem;
           cursor: pointer;
+          flex-shrink: 0;
         }
         .mini-brand {
           display: flex;
           align-items: center;
-          gap: 0.65rem;
+          gap: 0.6rem;
           background: none;
           border: none;
           padding: 0;
           text-align: left;
           color: #30231F;
           cursor: pointer;
+          min-width: 0;
         }
-        .mini-brand b { display: block; font-size: 0.95rem; }
-        .mini-brand small { display: block; font-size: 0.7rem; color: #8A6857; letter-spacing: 0.04em; }
+        .mini-brand > div:last-child {
+          min-width: 0;
+        }
+        .mini-brand b {
+          display: block;
+          font-size: 0.95rem;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .mini-brand small {
+          display: block;
+          font-size: 0.7rem;
+          color: #8A6857;
+          letter-spacing: 0.04em;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
         .mini-seal {
-          width: 46px;
-          height: 46px;
+          width: 44px;
+          height: 44px;
+          flex-shrink: 0;
           border-radius: 50%;
           background: #FFFDF8;
           border: 1.5px solid #C45D37;
@@ -236,10 +290,12 @@ export default function App() {
           color: #FFFDF8;
           border: none;
           border-radius: 999px;
-          padding: 0.52rem 1rem;
+          padding: 0.52rem 0.95rem;
           font-size: 0.85rem;
           font-weight: 600;
           cursor: pointer;
+          flex-shrink: 0;
+          white-space: nowrap;
           box-shadow: 0 6px 18px rgba(196, 93, 55, 0.25);
           transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease;
         }
@@ -266,13 +322,18 @@ export default function App() {
         /* Hero */
         .hero {
           max-width: 1180px;
+          width: 100%;
           margin: 0 auto;
-          padding: 2.8rem clamp(1.25rem, 4vw, 3rem) 4rem;
+          padding: clamp(1.8rem, 4vw, 2.8rem) clamp(1rem, 4vw, 3rem) clamp(2.5rem, 5vw, 4rem);
           display: grid;
-          grid-template-columns: 1.2fr 0.9fr;
-          gap: 2.5rem;
+          grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+          gap: clamp(1.6rem, 4vw, 2.5rem);
           align-items: center;
           animation: fadeUp 0.6s ease both;
+        }
+        .hero-copy, .hero-seal-card {
+          min-width: 0;
+          width: 100%;
         }
         .source-pill {
           display: inline-flex;
@@ -285,36 +346,40 @@ export default function App() {
           border-radius: 999px;
           font-size: 0.8rem;
           font-weight: 500;
+          max-width: 100%;
           animation: floatY 3.5s ease-in-out infinite;
         }
         .hero h1 {
           font-family: "Playfair Display", Georgia, serif;
-          font-size: clamp(2.6rem, 5.2vw, 4.2rem);
-          line-height: 1.05;
+          font-size: clamp(2.15rem, 5.2vw, 4.2rem);
+          line-height: 1.06;
           margin: 1rem 0 0.5rem;
           color: #241814;
+          overflow-wrap: break-word;
         }
         .hero h1 em { font-style: italic; color: #C45D37; }
         .hero h2 {
-          font-size: 0.85rem;
-          letter-spacing: 0.2em;
+          font-size: clamp(0.75rem, 1.8vw, 0.85rem);
+          letter-spacing: 0.16em;
           text-transform: uppercase;
           color: #9C6F44;
-          margin: 0 0 1.2rem;
+          margin: 0 0 1.1rem;
           font-weight: 600;
+          line-height: 1.4;
         }
         .hero p { font-size: 1rem; line-height: 1.65; color: #533E34; max-width: 56ch; }
-        .hero-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin: 1.6rem 0 2.2rem; }
+        .hero-actions { display: flex; flex-wrap: wrap; gap: 0.85rem; margin: 1.5rem 0 2rem; }
 
         .primary-button {
           display: inline-flex;
           align-items: center;
+          justify-content: center;
           gap: 0.5rem;
           background: #C45D37;
           color: #FFFDF8;
           border: none;
           border-radius: 12px;
-          padding: 0.85rem 1.45rem;
+          padding: 0.85rem 1.4rem;
           font-weight: 600;
           cursor: pointer;
           box-shadow: 0 10px 24px rgba(196, 93, 55, 0.25);
@@ -329,6 +394,7 @@ export default function App() {
         .secondary-button {
           display: inline-flex;
           align-items: center;
+          justify-content: center;
           gap: 0.5rem;
           background: #FFFDF8;
           color: #30231F;
@@ -346,19 +412,19 @@ export default function App() {
 
         .hero-stats {
           display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 1.2rem;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 1rem;
           padding-top: 1.3rem;
           border-top: 1px solid #E5D6C3;
         }
-        .hero-stats b { display: block; font-size: 1.05rem; color: #241814; }
+        .hero-stats b { display: block; font-size: 1.02rem; color: #241814; }
         .hero-stats span { font-size: 0.78rem; color: #7C5E4F; }
 
         .hero-seal-card {
           background: #FFFDF8;
           border: 1px solid #E6D7C3;
           border-radius: 26px;
-          padding: 1.5rem 1.4rem 1.2rem;
+          padding: clamp(1.1rem, 3vw, 1.5rem);
           box-shadow: 0 20px 44px rgba(48, 35, 31, 0.08);
           display: flex;
           flex-direction: column;
@@ -372,8 +438,8 @@ export default function App() {
         }
         .seal-box {
           position: relative;
-          width: 280px;
-          height: 280px;
+          width: min(265px, 72vw);
+          height: min(265px, 72vw);
           display: grid;
           place-items: center;
           cursor: pointer;
@@ -421,6 +487,8 @@ export default function App() {
           display: flex;
           justify-content: space-between;
           align-items: center;
+          flex-wrap: wrap;
+          gap: 0.4rem;
           font-size: 0.8rem;
           color: #6B5145;
           border-top: 1px solid #EFE4D4;
@@ -437,18 +505,18 @@ export default function App() {
           animation: pulseDot 1.6s ease-in-out infinite;
         }
 
-        /* Código de barras compacto, animado y con URL */
+        /* Código de barras compacto y responsivo */
         .barcode-card {
           width: 100%;
           background: #FCF8F1;
           border: 1px dashed #D8C3A5;
           border-radius: 14px;
-          padding: 0.65rem 0.8rem;
+          padding: 0.7rem 0.85rem;
           text-align: center;
           transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
         }
         .mini-barcode:hover {
-          transform: translateY(-3px) scale(1.01);
+          transform: translateY(-3px);
           border-color: #C45D37;
           box-shadow: 0 10px 22px rgba(196, 93, 55, 0.12);
         }
@@ -460,7 +528,7 @@ export default function App() {
           font-size: 0.72rem;
           font-weight: 700;
           color: #5A4338;
-          margin-bottom: 0.35rem;
+          margin-bottom: 0.4rem;
         }
         .barcode-top b {
           background: #EFE3D2;
@@ -475,14 +543,15 @@ export default function App() {
           border-radius: 8px;
           background: #FFFFFF;
           border: 1px solid #EDE1D1;
-          padding: 0.22rem 0.45rem;
+          padding: 0.28rem 0.5rem;
           display: grid;
           place-items: center;
+          width: 100%;
         }
         .barcode-mini-img {
           max-height: 44px;
           width: auto;
-          max-width: 145px;
+          max-width: 150px;
           object-fit: contain;
           display: block;
           transition: transform 0.3s ease;
@@ -494,7 +563,7 @@ export default function App() {
         .barcode-svg,
         .mini-svg {
           width: 100%;
-          max-width: 145px;
+          max-width: 150px;
           max-height: 44px;
           height: auto;
           display: block;
@@ -524,24 +593,27 @@ export default function App() {
         }
         .barcode-sub {
           display: block;
-          margin-top: 0.32rem;
+          margin-top: 0.38rem;
           font-size: 0.68rem;
           color: #7C5E4F;
-          line-height: 1.3;
+          line-height: 1.35;
+          overflow-wrap: break-word;
         }
         .barcode-url-form {
           margin-top: 0.55rem;
           display: flex;
-          gap: 0.35rem;
+          flex-wrap: wrap;
+          gap: 0.4rem;
+          width: 100%;
         }
         .barcode-url-form input {
-          flex: 1;
+          flex: 1 1 150px;
           min-width: 0;
           background: #FFFDF8;
           border: 1px solid #DECBB4;
           border-radius: 8px;
-          padding: 0.34rem 0.55rem;
-          font-size: 0.72rem;
+          padding: 0.4rem 0.6rem;
+          font-size: 0.74rem;
           color: #30231F;
           transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
@@ -555,8 +627,8 @@ export default function App() {
           color: #FFFDF8;
           border: none;
           border-radius: 8px;
-          padding: 0.34rem 0.65rem;
-          font-size: 0.7rem;
+          padding: 0.4rem 0.75rem;
+          font-size: 0.72rem;
           font-weight: 600;
           cursor: pointer;
           white-space: nowrap;
@@ -567,9 +639,9 @@ export default function App() {
           transform: translateY(-1px);
         }
 
-        .section-space { padding: 4.2rem clamp(1.25rem, 4vw, 3rem); }
-        .story, .contact { max-width: 1180px; margin: 0 auto; }
-        .center-heading { text-align: center; max-width: 68ch; margin: 0 auto 2.6rem; }
+        .section-space { padding: clamp(2.8rem, 6vw, 4.2rem) clamp(1rem, 4vw, 3rem); }
+        .story, .contact { max-width: 1180px; margin: 0 auto; width: 100%; }
+        .center-heading { text-align: center; max-width: 68ch; margin: 0 auto 2.4rem; }
         .center-heading > span, .section-kicker {
           display: block;
           font-size: 0.74rem;
@@ -581,7 +653,7 @@ export default function App() {
         }
         .center-heading h2, .catalog-top h2, .contact-info h2 {
           font-family: "Playfair Display", Georgia, serif;
-          font-size: clamp(2rem, 3.8vw, 2.9rem);
+          font-size: clamp(1.8rem, 3.8vw, 2.9rem);
           margin: 0 0 0.7rem;
           color: #241814;
         }
@@ -593,14 +665,14 @@ export default function App() {
 
         .value-grid {
           display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 1.4rem;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 1.3rem;
         }
         .value-grid article {
           background: #FFFDF8;
           border: 1px solid #E6D7C3;
           border-radius: 20px;
-          padding: 1.6rem;
+          padding: 1.5rem;
           cursor: pointer;
           transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
@@ -626,7 +698,7 @@ export default function App() {
         .catalog { background: #F7F1E6; border-top: 1px solid #E8DAC7; border-bottom: 1px solid #E8DAC7; }
         .catalog-top {
           max-width: 1180px;
-          margin: 0 auto 2.2rem;
+          margin: 0 auto 2rem;
           display: flex;
           justify-content: space-between;
           align-items: flex-end;
@@ -657,8 +729,8 @@ export default function App() {
           max-width: 1180px;
           margin: 0 auto;
           display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 1.4rem;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 1.3rem;
         }
         .product-card {
           background: #FFFDF8;
@@ -667,6 +739,7 @@ export default function App() {
           overflow: hidden;
           display: flex;
           flex-direction: column;
+          min-width: 0;
           animation: cardPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
           transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
@@ -738,6 +811,7 @@ export default function App() {
           display: flex;
           justify-content: space-between;
           align-items: center;
+          gap: 0.5rem;
           padding-top: 0.85rem;
           border-top: 1px solid #EFE3D2;
         }
@@ -767,7 +841,7 @@ export default function App() {
           max-width: 1180px;
           margin: 0 auto;
           display: grid;
-          grid-template-columns: repeat(4, 1fr);
+          grid-template-columns: repeat(4, minmax(0, 1fr));
           gap: 1.2rem;
         }
         .process-grid article {
@@ -796,10 +870,11 @@ export default function App() {
 
         .contact {
           display: grid;
-          grid-template-columns: 0.95fr 1.15fr;
-          gap: 2.2rem;
+          grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+          gap: 2rem;
           align-items: start;
         }
+        .contact-info, .quote-form { min-width: 0; width: 100%; }
         .contact-facts { display: flex; flex-direction: column; gap: 0.85rem; margin: 1.4rem 0; }
         .contact-facts > div {
           display: flex;
@@ -827,7 +902,7 @@ export default function App() {
         .fact-icon.green { background: #E3EFE7; color: #3E654E; }
         .fact-icon.coral { background: #FBE6DC; color: #C45D37; }
         .fact-icon.gold { background: #F9EED8; color: #B67D2B; }
-        .contact-facts p { margin: 0; font-size: 0.85rem; color: #533E34; }
+        .contact-facts p { margin: 0; font-size: 0.85rem; color: #533E34; overflow-wrap: break-word; }
         .contact-facts b { display: block; color: #241814; margin-bottom: 0.15rem; }
 
         .faq-list { display: flex; flex-direction: column; gap: 0.65rem; }
@@ -842,6 +917,8 @@ export default function App() {
           display: flex;
           justify-content: space-between;
           align-items: center;
+          gap: 0.6rem;
+          text-align: left;
           background: none;
           border: none;
           padding: 0.85rem 1rem;
@@ -862,15 +939,17 @@ export default function App() {
           background: #FFFDF8;
           border: 1px solid #E6D7C3;
           border-radius: 24px;
-          padding: 1.8rem;
+          padding: clamp(1.2rem, 3vw, 1.8rem);
           box-shadow: 0 14px 32px rgba(48, 35, 31, 0.06);
         }
         .quote-form h3 { margin: 0 0 0.35rem; font-size: 1.35rem; }
         .quote-form > p { margin: 0 0 1.3rem; font-size: 0.88rem; color: #6B5145; }
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-        .form-grid label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.78rem; font-weight: 600; color: #4D3931; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+        .form-grid label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.78rem; font-weight: 600; color: #4D3931; min-width: 0; }
         .form-grid .full { grid-column: 1 / -1; }
         .form-grid input, .form-grid select, .form-grid textarea {
+          width: 100%;
+          min-width: 0;
           background: #FCF8F1;
           border: 1px solid #DECBB4;
           border-radius: 10px;
@@ -893,6 +972,7 @@ export default function App() {
         .form-submit button {
           display: inline-flex;
           align-items: center;
+          justify-content: center;
           gap: 0.45rem;
           background: #3E654E;
           color: #FFFDF8;
@@ -908,7 +988,7 @@ export default function App() {
         footer {
           background: #2A1D18;
           color: #E8DDD0;
-          padding: 2rem clamp(1.25rem, 4vw, 3rem);
+          padding: 2rem clamp(1rem, 4vw, 3rem);
         }
         .footer-top {
           max-width: 1180px;
@@ -942,11 +1022,11 @@ export default function App() {
           display: flex;
           justify-content: space-between;
           flex-wrap: wrap;
-          gap: 1rem;
+          gap: 0.75rem;
           font-size: 0.78rem;
           color: #B9A393;
         }
-        .footer-bottom a { color: #D7C2B2; text-decoration: none; margin-left: 1rem; }
+        .footer-bottom a { color: #D7C2B2; text-decoration: none; margin-right: 1rem; }
 
         .overlay {
           position: fixed;
@@ -967,13 +1047,13 @@ export default function App() {
           background: #FCF8F1;
           border: 1px solid #E6D7C3;
           border-radius: 22px;
-          padding: 1.6rem;
+          padding: 1.4rem;
           animation: cardPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
         .modal-x {
           position: absolute;
-          top: 1rem;
-          right: 1rem;
+          top: 0.9rem;
+          right: 0.9rem;
           width: 34px;
           height: 34px;
           border-radius: 50%;
@@ -994,10 +1074,10 @@ export default function App() {
         }
 
         .drawer-panel {
-          width: min(390px, 100%);
+          width: min(390px, 100vw);
           height: 100%;
           background: #FCF8F1;
-          padding: 1.4rem;
+          padding: 1.25rem;
           display: flex;
           flex-direction: column;
           justify-content: space-between;
@@ -1051,17 +1131,19 @@ export default function App() {
 
         .toast {
           position: fixed;
-          bottom: 1.4rem;
-          right: 1.4rem;
+          bottom: 1rem;
+          right: 1rem;
+          left: auto;
+          max-width: calc(100vw - 2rem);
           z-index: 90;
           display: inline-flex;
           align-items: center;
           gap: 0.5rem;
           background: #2A1D18;
           color: #FFFDF8;
-          padding: 0.75rem 1.15rem;
+          padding: 0.75rem 1.1rem;
           border-radius: 14px;
-          font-size: 0.86rem;
+          font-size: 0.84rem;
           font-weight: 600;
           box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
           animation: cardPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -1101,13 +1183,44 @@ export default function App() {
           to { transform: translateX(0); }
         }
 
+        /* Tablet (<= 900px) */
         @media (max-width: 900px) {
-          .hero, .contact { grid-template-columns: 1fr; }
-          .value-grid, .product-grid { grid-template-columns: repeat(2, 1fr); }
-          .process-grid { grid-template-columns: repeat(2, 1fr); }
+          .hero, .contact {
+            grid-template-columns: minmax(0, 1fr);
+          }
+          .hero-seal-card {
+            max-width: 520px;
+            margin: 0 auto;
+          }
+          .value-grid, .product-grid, .process-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
         }
+
+        /* Móvil (<= 640px) */
         @media (max-width: 640px) {
-          .menu-button { display: grid; }
+          .site-header {
+            padding: 0.65rem 0.75rem;
+            gap: 0.45rem;
+          }
+          .menu-button {
+            display: grid;
+          }
+          .mini-seal {
+            width: 36px;
+            height: 36px;
+          }
+          .mini-brand b {
+            font-size: 0.84rem;
+          }
+          .mini-brand small {
+            display: none;
+          }
+          .order-pill {
+            padding: 0.44rem 0.7rem;
+            font-size: 0.78rem;
+            gap: 0.35rem;
+          }
           nav {
             display: none;
             position: absolute;
@@ -1116,11 +1229,51 @@ export default function App() {
             right: 0;
             background: #FCF8F1;
             flex-direction: column;
-            padding: 1rem;
+            align-items: stretch;
+            padding: 0.9rem 1rem;
+            gap: 0.6rem;
             border-bottom: 1px solid #E6D7C3;
+            box-shadow: 0 12px 24px rgba(48, 35, 31, 0.08);
           }
-          nav.open { display: flex; }
-          .value-grid, .product-grid, .process-grid, .form-grid { grid-template-columns: 1fr; }
+          nav.open {
+            display: flex;
+          }
+          nav button {
+            text-align: left;
+            padding: 0.45rem 0;
+          }
+          .source-pill {
+            font-size: 0.73rem;
+            padding: 0.38rem 0.75rem;
+          }
+          .hero-actions {
+            flex-direction: column;
+          }
+          .hero-actions button {
+            width: 100%;
+          }
+          .hero-stats {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+          }
+          .barcode-url-form button {
+            width: 100%;
+          }
+          .value-grid, .product-grid, .process-grid, .form-grid {
+            grid-template-columns: minmax(0, 1fr);
+          }
+          .form-submit {
+            flex-direction: column;
+            align-items: stretch;
+          }
+          .form-submit button {
+            width: 100%;
+          }
+          .toast {
+            left: 1rem;
+            right: 1rem;
+            justify-content: center;
+          }
         }
       `}</style>
 
