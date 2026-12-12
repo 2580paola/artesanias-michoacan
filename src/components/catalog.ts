@@ -33,7 +33,7 @@ export interface Product {
 }
 
 export const WHATSAPP_NUMBER = "524471110070";
-export const LOGO_URL = "/logo-arbol.jpeg";
+export const LOGO_URL = "logo-arbol.jpeg";
 
 export const categories = [
   "Todos",
