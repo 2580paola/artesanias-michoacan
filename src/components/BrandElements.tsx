@@ -3,7 +3,7 @@ import { pulseElement } from "./Icons";
 
 export function BrandLogo({ customSrc }: { customSrc?: string }) {
   const [imgError, setImgError] = useState(false);
-  const src = (customSrc && customSrc.trim()) || "/logo-arbol.png";
+  const src = (customSrc && customSrc.trim()) || "/logo-arbol.jpg";
 
   useEffect(() => {
     setImgError(false);
