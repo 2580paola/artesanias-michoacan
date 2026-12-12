@@ -1,3 +1,6 @@
+export const WHATSAPP_NUMBER = "524471123482";
+export const LOGO_URL = "logo-arbol.jpeg";
+
 export type IconName =
   | "arrow"
   | "bag"
@@ -32,9 +35,6 @@ export interface Product {
   art: string;
 }
 
-export const WHATSAPP_NUMBER = "4471123482";
-export const LOGO_URL = "logo-arbol.jpeg";
-
 export const categories = [
   "Todos",
   "Esferas Artesanales",
@@ -68,7 +68,7 @@ export const products: Product[] = [
     dimensions: "32 cm alto x 24 cm ancho • Barro y vidrio",
     barcode: "7501600000025",
     priceNum: 890,
-    price: "$100 MXN",
+    price: "$150 MXN",
     art: "tree",
   },
   {
