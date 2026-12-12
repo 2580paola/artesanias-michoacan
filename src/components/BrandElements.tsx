@@ -1,10 +1,9 @@
 import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
-import logoArbolImg from "../assets/logo-arbol.jpg";
 import { pulseElement } from "./Icons";
 
 export function BrandLogo({ customSrc }: { customSrc?: string }) {
   const [imgError, setImgError] = useState(false);
-  const src = (customSrc && customSrc.trim()) || logoArbolImg;
+  const src = (customSrc && customSrc.trim()) || "/logo-arbol.jpeg";
 
   useEffect(() => {
     setImgError(false);
