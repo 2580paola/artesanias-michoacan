@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
-import { pulseElement } from "./Icons";
+import { useEffect, useState, type MouseEvent } from "react";
 import logoArbolImg from "../logo-arbol.png";
+import { pulseElement } from "./Icons";
 
 export function BrandLogo({ customSrc }: { customSrc?: string }) {
   const [imgError, setImgError] = useState(false);
@@ -73,35 +73,16 @@ export function BarcodeBadge({
   value = "750123456789",
   label = "Código General Michoacán",
   imgSrc = "/codigo-de-barras.jpeg",
-  onApplyUrl,
 }: {
   value?: string;
   label?: string;
   imgSrc?: string;
-  onApplyUrl?: (url: string) => void;
 }) {
   const [photoOk, setPhotoOk] = useState(true);
-  const [urlInput, setUrlInput] = useState("");
-  const [activeBarcodeSrc, setActiveBarcodeSrc] = useState(imgSrc);
 
   useEffect(() => {
-    setActiveBarcodeSrc(imgSrc);
     setPhotoOk(true);
   }, [imgSrc]);
-
-  const handleUrlSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const clean = urlInput.trim();
-    if (!clean) {
-      setActiveBarcodeSrc(imgSrc);
-      setPhotoOk(true);
-      onApplyUrl?.("");
-      return;
-    }
-    setActiveBarcodeSrc(clean);
-    setPhotoOk(true);
-    onApplyUrl?.(clean);
-  };
 
   return (
     <div className="barcode-card mini-barcode">
@@ -113,8 +94,8 @@ export function BarcodeBadge({
       <div className="barcode-scan-wrap">
         {photoOk ? (
           <img
-            key={activeBarcodeSrc}
-            src={activeBarcodeSrc}
+            key={imgSrc}
+            src={imgSrc}
             alt={`Código de barras ${value}`}
             className="barcode-mini-img"
             onError={() => setPhotoOk(false)}
@@ -176,17 +157,6 @@ export function BarcodeBadge({
       <span className="barcode-sub">
         Prefijo 750 (México) • Clave 16 (Michoacán) • {value}
       </span>
-
-      <form className="barcode-url-form" onSubmit={handleUrlSubmit}>
-        <input
-          type="url"
-          value={urlInput}
-          onChange={(e) => setUrlInput(e.target.value)}
-          placeholder="Pega una URL de imagen o enlace..."
-          aria-label="URL personalizada para el logo o código de barras"
-        />
-        <button type="submit">Usar URL</button>
-      </form>
     </div>
   );
 }
