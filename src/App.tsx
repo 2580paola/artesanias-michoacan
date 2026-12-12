@@ -7,7 +7,6 @@ import { StoryAndProcess } from "./components/StoryAndProcess";
 import { CatalogSection } from "./components/CatalogSection";
 import { ContactAndFooter } from "./components/ContactAndFooter";
 import { OrderDrawers } from "./components/OrderDrawers";
-import { supabase } from "./supabase";
 
 export default function App() {
   const [cartItems, setCartItems] = useState<Record<number, number>>({});
@@ -84,7 +83,7 @@ export default function App() {
     );
   };
 
-  const submitQuote = async (e: FormEvent<HTMLFormElement>) => {
+  const submitQuote = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
@@ -95,20 +94,8 @@ export default function App() {
     const ciudadEstado = String(data.get("city") || "").trim();
     const piezasInteres = String(data.get("pieces") || "").trim();
 
-    const { error } = await supabase.from("cotizaciones_arbol").insert({
-      nombre_completo: nombreCompleto,
-      whatsapp_telefono: whatsappTelefono,
-      tipo_pedido: tipoPedido,
-      ciudad_estado: ciudadEstado || null,
-      piezas_interes: piezasInteres,
-    });
-
-    if (error) {
-      showToast("No se pudo guardar en Supabase; abriendo WhatsApp...");
-    } else {
-      showToast("Cotización guardada y abriendo WhatsApp...");
-      form.reset();
-    }
+    showToast("Abriendo WhatsApp con tu cotización...");
+    form.reset();
 
     const msg = `Hola, soy ${nombreCompleto} (${whatsappTelefono}). Me interesa: ${piezasInteres}. Tipo de pedido: ${tipoPedido}. Envío a: ${ciudadEstado || "por confirmar"}.`;
     window.open(
