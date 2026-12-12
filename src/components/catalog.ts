@@ -32,7 +32,7 @@ export interface Product {
   art: string;
 }
 
-export const WHATSAPP_NUMBER = "524471110070";
+export const WHATSAPP_NUMBER = "4471123482";
 export const LOGO_URL = "logo-arbol.jpeg";
 
 export const categories = [
@@ -54,7 +54,7 @@ export const products: Product[] = [
     dimensions: "8 cm de diámetro c/u • Vidrio soplado artesanal",
     barcode: "7501600000018",
     priceNum: 480,
-    price: "$480 MXN",
+    price: "$120 MXN",
     art: "spheres",
   },
   {
@@ -68,7 +68,7 @@ export const products: Product[] = [
     dimensions: "32 cm alto x 24 cm ancho • Barro y vidrio",
     barcode: "7501600000025",
     priceNum: 890,
-    price: "$890 MXN",
+    price: "$100 MXN",
     art: "tree",
   },
   {
@@ -82,7 +82,7 @@ export const products: Product[] = [
     dimensions: "22 cm alto x 26 cm diámetro • Cobre martillado",
     barcode: "7501600000032",
     priceNum: 1250,
-    price: "$1,250 MXN",
+    price: "$125 MXN",
     art: "pot",
   },
   {
@@ -96,7 +96,7 @@ export const products: Product[] = [
     dimensions: "320 ml capacidad c/u • Barro bruñido",
     barcode: "7501600000049",
     priceNum: 540,
-    price: "$540 MXN",
+    price: "$110 MXN",
     art: "cups",
   },
   {
@@ -110,7 +110,7 @@ export const products: Product[] = [
     dimensions: "14 cm de diámetro • Vidrio soplado",
     barcode: "7501600000056",
     priceNum: 320,
-    price: "$320 MXN",
+    price: "$80 MXN",
     art: "butterfly",
   },
   {
@@ -124,7 +124,7 @@ export const products: Product[] = [
     dimensions: "20 cm x 14 cm x 9 cm • Madera maqueada",
     barcode: "7501600000063",
     priceNum: 760,
-    price: "$760 MXN",
+    price: "$125 MXN",
     art: "box",
   },
 ];
