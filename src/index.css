@@ -99,11 +99,15 @@ main {
   border-radius: 50%;
   display: grid;
   place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
+.mini-seal .brand-logo-img,
 .mini-seal .artisan-tree {
-  width: 33px;
-  height: 33px;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .site-header nav {
@@ -124,18 +128,30 @@ main {
 }
 
 .order-pill {
+  position: relative;
   justify-self: end;
-  min-height: 36px;
-  padding: 0 12px;
+  min-height: 40px;
+  padding: 0 14px;
   border: 0;
   border-radius: 25px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 7px;
   color: white;
   background: var(--terracotta);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.order-pill:hover {
+  background: var(--terracotta-dark);
+}
+
+.order-pill:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
 }
 
 .order-pill span {
@@ -144,8 +160,10 @@ main {
   border-radius: 50%;
   display: grid;
   place-items: center;
+  color: var(--ink);
   background: var(--gold);
-  font-size: 10px;
+  font-size: 11px;
+  font-weight: 800;
 }
 
 .menu-button {
@@ -279,6 +297,8 @@ main {
   border-radius: 25px;
   background: #fffdf8;
   box-shadow: 0 14px 30px rgba(73, 47, 30, 0.08);
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .seal {
@@ -294,6 +314,39 @@ main {
   width: 325px;
   max-width: 90%;
   height: 325px;
+}
+
+.seal-box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.seal-svg {
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.seal-svg .brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.seal-chip {
+  margin-top: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fffdf8;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .seal-text {
@@ -330,15 +383,15 @@ main {
   stroke-width: 2;
 }
 
-.hero-seal-card > div:last-child {
-  padding: 16px 4px 0;
+.hero-seal-card > div:nth-child(2) {
+  padding: 16px 4px 12px;
   display: flex;
   justify-content: space-between;
   color: #614438;
-  font-size: 10px;
+  font-size: 11px;
 }
 
-.hero-seal-card > div:last-child span {
+.hero-seal-card > div:nth-child(2) span {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -354,6 +407,119 @@ main {
 .hero-seal-card em {
   color: var(--terracotta);
   font-family: "Playfair Display", serif;
+}
+
+/* Apartado Código General Michoacán — Responsivo y limpio */
+.barcode-card.mini-barcode {
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px dashed #d8b894;
+  border-radius: 14px;
+  background: #fcf8f1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px 12px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.barcode-card.mini-barcode .barcode-top {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.barcode-card.mini-barcode .barcode-top b {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #ede3d5;
+  color: #5b463d;
+  font-size: 10px;
+}
+
+.barcode-card.mini-barcode .barcode-scan-wrap {
+  grid-column: 1 / -1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 62px;
+  padding: 8px 12px;
+  border: 1px solid #eadaca;
+  border-radius: 10px;
+  background: #ffffff;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.barcode-card.mini-barcode .barcode-mini-img,
+.barcode-card.mini-barcode .barcode-svg.mini-svg {
+  max-width: 100%;
+  max-height: 54px;
+  height: auto;
+  display: block;
+}
+
+.barcode-card.mini-barcode .barcode-sub {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  color: #6d5a50;
+  font-size: 10.5px;
+  line-height: 1.45;
+  text-align: center;
+  word-break: break-word;
+  box-sizing: border-box;
+}
+
+.barcode-card.mini-barcode .barcode-url-form {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.barcode-card.mini-barcode .barcode-url-form input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 38px;
+  padding: 0 11px;
+  border: 1px solid #d9d0c8;
+  border-radius: 10px;
+  color: var(--ink);
+  background: #ffffff;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.barcode-card.mini-barcode .barcode-url-form input:focus {
+  outline: none;
+  border-color: var(--terracotta);
+}
+
+.barcode-card.mini-barcode .barcode-url-form button {
+  flex: 0 0 auto;
+  height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  color: #fffdf8;
+  background: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-sizing: border-box;
 }
 
 .section-space {
@@ -1039,31 +1205,42 @@ footer {
 @media (max-width: 760px) {
   .site-header {
     height: 68px;
-    grid-template-columns: 42px 1fr auto;
+    padding: 0 14px;
+    grid-template-columns: 40px 1fr auto;
+    gap: 8px;
   }
 
   .menu-button {
-    display: block;
-    padding: 8px 8px 8px 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
     border: 0;
     background: none;
   }
 
   .mini-brand {
     justify-self: center;
+    gap: 8px;
+    min-width: 0;
   }
 
   .mini-seal {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
   }
 
   .mini-brand b {
     font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .mini-brand small {
-    font-size: 6px;
+    display: none;
   }
 
   .site-header nav {
@@ -1079,6 +1256,7 @@ footer {
     background: #fffdf8;
     border-bottom: 1px solid var(--line);
     box-shadow: 0 15px 25px rgba(55, 35, 25, 0.1);
+    box-sizing: border-box;
   }
 
   .site-header nav.open {
@@ -1091,30 +1269,36 @@ footer {
     text-align: left;
   }
 
+  /* Botón original Mi Pedido responsivo y táctil en celular */
   .order-pill {
-    width: 39px;
-    height: 39px;
-    padding: 0;
+    position: relative;
+    min-width: 42px;
+    min-height: 42px;
+    padding: 0 11px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    font-size: 0;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
   }
 
   .order-pill span {
-    width: 17px;
-    height: 17px;
-    position: absolute;
-    top: 9px;
-    right: 17px;
-    font-size: 8px;
+    position: static;
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+    flex-shrink: 0;
   }
 
   .hero {
-    padding-top: 55px;
+    padding: 42px 18px 56px;
     grid-template-columns: 1fr;
   }
 
   .hero h1 {
-    font-size: clamp(45px, 13vw, 60px);
+    font-size: clamp(42px, 12vw, 56px);
   }
 
   .hero h2 {
@@ -1146,11 +1330,34 @@ footer {
 
   .hero-seal-card {
     min-height: auto;
-    padding: 20px;
+    padding: 16px;
+  }
+
+  .seal-svg {
+    width: 220px;
+    height: 220px;
   }
 
   .seal {
-    height: 330px;
+    height: 290px;
+  }
+
+  /* Código General Michoacán apilado limpio en celular */
+  .barcode-card.mini-barcode {
+    grid-template-columns: 1fr;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .barcode-card.mini-barcode .barcode-url-form {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .barcode-card.mini-barcode .barcode-url-form input,
+  .barcode-card.mini-barcode .barcode-url-form button {
+    width: 100%;
+    height: 40px;
   }
 
   .section-space {
@@ -1219,7 +1426,13 @@ footer {
 
 @media (max-width: 420px) {
   .mini-brand b {
-    font-size: 12px;
+    font-size: 12.5px;
+  }
+
+  .order-pill {
+    padding: 0 9px;
+    font-size: 10px;
+    gap: 5px;
   }
 
   .source-pill {
@@ -1230,8 +1443,13 @@ footer {
     grid-template-columns: 1fr;
   }
 
+  .seal-svg {
+    width: 195px;
+    height: 195px;
+  }
+
   .seal {
-    height: 285px;
+    height: 260px;
   }
 }
 
