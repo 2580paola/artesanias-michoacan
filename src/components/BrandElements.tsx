@@ -1,10 +1,14 @@
-import { useState, type FormEvent, type MouseEvent } from "react";
+import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
 import { LOGO_URL } from "./catalog";
 import { pulseElement } from "./Icons";
 
 export function BrandLogo({ customSrc }: { customSrc?: string }) {
   const [imgError, setImgError] = useState(false);
- const src = (customSrc && customSrc.trim()) || LOGO_URL || "/logo-arbol.jpeg";
+  const src = (customSrc && customSrc.trim()) || "/logo-arbol.jpeg" || LOGO_URL;
+
+  useEffect(() => {
+    setImgError(false);
+  }, [src]);
 
   if (imgError) {
     return (
@@ -79,6 +83,11 @@ export function BarcodeBadge({
   const [photoOk, setPhotoOk] = useState(true);
   const [urlInput, setUrlInput] = useState("");
   const [activeBarcodeSrc, setActiveBarcodeSrc] = useState(imgSrc);
+
+  useEffect(() => {
+    setActiveBarcodeSrc(imgSrc);
+    setPhotoOk(true);
+  }, [imgSrc]);
 
   const handleUrlSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

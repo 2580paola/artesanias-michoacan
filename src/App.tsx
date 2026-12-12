@@ -158,7 +158,7 @@ export default function App() {
           width: 100%;
           height: 100%;
           object-fit: contain;
-          mix-blend-mode: multiply;
+          border-radius: 50%;
           display: block;
           transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
@@ -179,7 +179,7 @@ export default function App() {
           align-items: center;
           justify-content: space-between;
           gap: 0.75rem;
-          padding: 0.85rem clamp(0.85rem, 4vw, 3rem);
+          padding: 0.85rem clamp(1rem, 3.5vw, 2.75rem);
           background: rgba(252, 248, 241, 0.94);
           backdrop-filter: blur(10px);
           border-bottom: 1px solid #EADCCF;
@@ -235,7 +235,7 @@ export default function App() {
           display: grid;
           place-items: center;
           overflow: hidden;
-          padding: 3px;
+          padding: 2px;
           animation: gentleRock 4s ease-in-out infinite;
           transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
@@ -244,7 +244,7 @@ export default function App() {
           box-shadow: 0 6px 14px rgba(196, 93, 55, 0.2);
         }
 
-        nav { display: flex; gap: 1.35rem; align-items: center; }
+        nav { display: flex; gap: 1.15rem; align-items: center; }
         nav button {
           background: none;
           border: none;
@@ -254,6 +254,7 @@ export default function App() {
           cursor: pointer;
           position: relative;
           padding: 0.25rem 0;
+          white-space: nowrap;
         }
         nav button::after {
           content: "";
@@ -425,8 +426,9 @@ export default function App() {
         }
         .seal-box {
           position: relative;
-          width: min(265px, 72vw);
-          height: min(265px, 72vw);
+          width: min(280px, 72vw);
+          aspect-ratio: 1 / 1;
+          height: auto;
           display: grid;
           place-items: center;
           cursor: pointer;
@@ -441,9 +443,11 @@ export default function App() {
         .seal-svg {
           width: 100%;
           height: 100%;
-          padding: 6px;
+          padding: 2px;
           display: grid;
           place-items: center;
+          overflow: hidden;
+          border-radius: 50%;
         }
         .seal-orbit {
           position: absolute;
@@ -1168,6 +1172,23 @@ export default function App() {
         @keyframes slideInRight {
           from { transform: translateX(100%); }
           to { transform: translateX(0); }
+        }
+
+        /* Pantallas intermedias / Tablet (<= 1024px) */
+        @media (max-width: 1024px) {
+          .site-header {
+            padding: 0.75rem 1.25rem;
+          }
+          nav {
+            gap: 0.85rem;
+          }
+          nav button {
+            font-size: 0.84rem;
+          }
+          .order-pill {
+            padding: 0.48rem 0.8rem;
+            font-size: 0.8rem;
+          }
         }
 
         /* Tablet (<= 900px) */
